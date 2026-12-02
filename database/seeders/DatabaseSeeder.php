@@ -200,7 +200,7 @@ class DatabaseSeeder extends Seeder
                     'categoria' => 'Comunidad',
                     'imagen_url' => fake()->imageUrl(1200, 800, 'gaming', true, 'NexusCommunity'),
                     'fuente_nombre' => 'Nexus Community',
-                    'fuente_url' => 'https://nexus-community.test/noticias/' . ($index + 1),
+                    'fuente_url' => 'https://nexus-community.test/noticias/'.($index + 1),
                     'es_oficial' => true,
                 ],
             );
@@ -208,7 +208,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($officialPosts as $index => $post) {
             foreach ([0, 1, 2] as $commentOffset) {
-                $commentBody = $comments[$index % count($comments)] . ' — ' . ['comentario principal', 'respuesta comunitaria', 'apoyo del equipo'][$commentOffset];
+                $commentBody = $comments[$index % count($comments)].' — '.['comentario principal', 'respuesta comunitaria', 'apoyo del equipo'][$commentOffset];
 
                 NoticiasComentario::firstOrCreate(
                     ['noticia_id' => $post->id, 'contenido' => $commentBody],
@@ -221,22 +221,40 @@ class DatabaseSeeder extends Seeder
     protected function seedPublications(Team $demoTeam, Collection $users): void
     {
         $publicationTemplates = [
-            'Busco squad para jugar esta noche y mejorar el rank.',
-            '¿Alguien quiere probar una build nueva para esta temporada?',
-            'Compartiendo mis clips de la última partida competitiva.',
-            'Colección de consejos para mejorar la comunicación del equipo.',
-            'Hay partido abierto para formar equipo en la comunidad.',
-            'Recomiendo este setup para mejorar el rendimiento en ranked.',
+            [
+                'titulo' => 'Busco squad para ranked de Valorant',
+                'contenido' => 'Busco equipo para practicar control de mapa, comunicación y ejecuciones en Ascent. Puedo jugar de iniciador o controlador y tengo disponibilidad esta noche.',
+            ],
+            [
+                'titulo' => 'Probando una nueva build de Fortnite',
+                'contenido' => 'Estoy probando rutas de aterrizaje y combinaciones de armas para esta temporada. ¿Qué zonas les funcionan mejor para conseguir buen loot sin perder la rotación?',
+            ],
+            [
+                'titulo' => 'Clips de la última partida competitiva',
+                'contenido' => 'Dejo algunos momentos de la partida: una defensa coordinada, una recuperación en overtime y una jugada que salió gracias a las llamadas del equipo.',
+            ],
+            [
+                'titulo' => 'Consejos para coordinar mejor al equipo',
+                'contenido' => 'En las partidas de esta semana nos ayudó asignar roles antes de entrar, comunicar posiciones con claridad y guardar las habilidades para el objetivo.',
+            ],
+            [
+                'titulo' => 'Partida cooperativa de Minecraft',
+                'contenido' => 'Abrimos el mundo para construir una base, explorar cuevas y reunir recursos. La idea es jugar en cooperativo y compartir materiales para terminar el proyecto.',
+            ],
+            [
+                'titulo' => 'Ajustes para mejorar el rendimiento en PC',
+                'contenido' => 'Estoy comparando configuraciones gráficas, sensibilidad y límite de FPS para mantener una imagen fluida durante las partidas. Compartan sus recomendaciones.',
+            ],
         ];
 
         $publications = collect(range(1, 14))->map(function (int $index) use ($demoTeam, $users, $publicationTemplates): Publicacion {
-            $title = $publicationTemplates[$index % count($publicationTemplates)] . ' #' . $index;
+            $template = $publicationTemplates[($index - 1) % count($publicationTemplates)];
 
             return Publicacion::create([
                 'team_id' => $demoTeam->id,
                 'user_id' => $users->random()->id,
-                'titulo' => $title,
-                'contenido' => fake()->paragraphs(2, true),
+                'titulo' => $template['titulo'].' #'.$index,
+                'contenido' => $template['contenido'],
             ]);
         });
 
@@ -247,11 +265,11 @@ class DatabaseSeeder extends Seeder
                     'id_publicacion' => $publication->id,
                     'id_usuario' => $users->random()->id,
                     'contenido' => fake()->randomElement([
-                        'Se ve muy bien, me apunto.',
-                        'Muy útil, gracias por compartirlo.',
-                        'Yo también estoy usando algo parecido.',
-                        'Podemos organizar una sesión en el canal general.',
-                        'Excelente aporte para la comunidad.',
+                        'Buena llamada; esa rotación nos puede servir en la próxima partida.',
+                        'Me apunto al squad. ¿Practicamos la estrategia en el canal de voz?',
+                        'Probé esa configuración y me ayudó a mantener los FPS estables.',
+                        'Dejo otra ruta para conseguir recursos antes de que cierre la zona.',
+                        'Buen clip: la coordinación del equipo hizo la diferencia.',
                     ]),
                 ]);
             }
@@ -271,9 +289,9 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Zona de Squad', 'description' => 'Equipo competitivo para ranked y torneos semanales.', 'game' => 'Valorant', 'platform' => 'PC', 'region' => 'LATAM', 'language' => 'Español', 'mode' => 'Competitiva', 'schedule' => 'Noche', 'image' => 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80'],
             ['name' => 'Estrategia y Guias', 'description' => 'Compartimos builds, estrategias y recomendaciones para maximizar el rendimiento.', 'game' => 'Fortnite', 'platform' => 'PC', 'region' => 'Global', 'language' => 'Español', 'mode' => 'Casual', 'schedule' => 'Flexible', 'image' => 'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80'],
             ['name' => 'Torneos Nexus', 'description' => 'Exploración, supervivencia y construcción para partidas cooperativas.', 'game' => 'Minecraft', 'platform' => 'PC', 'region' => 'Global', 'language' => 'Español', 'mode' => 'Cooperativa', 'schedule' => 'Tarde', 'image' => 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80'],
-            ['name' => 'Carreras Nocturnas', 'description' => 'Club de pilotos casuales y competiciones amistosas.', 'game' => 'Rocket League', 'platform' => 'Xbox Series', 'region' => 'Europa', 'language' => 'Español', 'mode' => 'Casual', 'schedule' => 'Noche', 'image' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80'],
-            ['name' => 'Nexus Tactical', 'description' => 'Análisis, game sense y organización para partidas competitivas.', 'game' => 'Apex Legends', 'platform' => 'PlayStation 5', 'region' => 'Norteamérica', 'language' => 'Inglés', 'mode' => 'Competitiva', 'schedule' => 'Fines de semana', 'image' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80'],
-            ['name' => 'Arena Creativa', 'description' => 'Espacio para explorar ideas, clips y desafíos creativos.', 'game' => 'Elden Ring', 'platform' => 'Nintendo Switch', 'region' => 'LATAM', 'language' => 'Español', 'mode' => 'Social', 'schedule' => 'Flexible', 'image' => 'https://images.unsplash.com/photo-1528819622761-6bcf032f3f1d?auto=format&fit=crop&w=1200&q=80'],
+            ['name' => 'Carreras Nocturnas', 'description' => 'Club para practicar rotaciones aéreas, control del balón y competiciones amistosas.', 'game' => 'Rocket League', 'platform' => 'Xbox Series', 'region' => 'Europa', 'language' => 'Español', 'mode' => 'Casual', 'schedule' => 'Noche', 'image' => 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80'],
+            ['name' => 'Nexus Tactical', 'description' => 'Analizamos rotaciones, leyendas y coordinación de escuadrón para partidas de Apex Legends.', 'game' => 'Apex Legends', 'platform' => 'PlayStation 5', 'region' => 'Norteamérica', 'language' => 'Inglés', 'mode' => 'Competitiva', 'schedule' => 'Fines de semana', 'image' => 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80'],
+            ['name' => 'Arena Creativa', 'description' => 'Practica combos, comparte partidas y organiza torneos amistosos de Super Smash Bros. Ultimate.', 'game' => 'Super Smash Bros. Ultimate', 'platform' => 'Nintendo Switch', 'region' => 'LATAM', 'language' => 'Español', 'mode' => 'Competitiva', 'schedule' => 'Flexible', 'image' => 'https://images.unsplash.com/photo-1528819622761-6bcf032f3f1d?auto=format&fit=crop&w=1200&q=80'],
         ];
 
         collect($communityGroups)->each(function (array $data, int $index) use ($demoTeam, $users): void {
@@ -289,8 +307,8 @@ class DatabaseSeeder extends Seeder
                     'modalidad' => $data['mode'],
                     'horario' => $data['schedule'],
                     'tipo' => 'publica',
-                    'nivel' => $data['mode'] === 'Competitiva' ? 'Pro gamer' : 'Casual',
-                    'rango' => $data['mode'] === 'Competitiva' ? 'Gold+' : 'Todos',
+                    'nivel' => $data['mode'] === 'Competitiva' ? 'Competitivo' : 'Casual',
+                    'rango' => $data['mode'] === 'Competitiva' ? 'Oro' : 'Sin rango',
                     'estado' => 'Abierta',
                     'max_miembros' => 60,
                     'creador_id' => $users->values()->get(($index + 2) % $users->count())->id,
@@ -337,18 +355,22 @@ class DatabaseSeeder extends Seeder
                     'id_foro' => $forum->id_foro,
                     'id_usuario' => $users->random()->id,
                     'titulo' => fake()->randomElement([
-                        'Qué build es mejor para esta temporada',
-                        'Ideas para mejorar la coordinación del equipo',
-                        'Cómo organizar un grupo nuevo sin perder ritmo',
+                        'Estrategias y rutas para '.$data['game'],
+                        'Roles y coordinación en '.$data['game'],
+                        'Consejos para la próxima sesión de '.$data['game'],
                     ]),
-                    'contenido' => fake()->paragraphs(2, true),
+                    'contenido' => 'Compartamos estrategias, configuraciones y decisiones de partida para '.$data['game'].'. Incluyan el modo y la situación donde probaron cada recomendación para que el squad pueda practicarla.',
                     'fecha_creacion' => now(),
                 ]);
 
                 foreach (range(1, 2) as $replyCounter) {
                     $thread->aportes()->create([
                         'id_usuario' => $users->random()->id,
-                        'contenido' => fake()->sentence(14),
+                        'contenido' => fake()->randomElement([
+                            'Podemos probar esa táctica en la próxima scrim y revisar cómo funciona en el mapa.',
+                            'Sugiero asignar roles antes de iniciar y avisar cuando usemos las habilidades.',
+                            'También conviene practicar la rotación y compartir las posiciones por el canal de voz.',
+                        ]),
                         'fecha_aporte' => now(),
                     ]);
                 }
@@ -358,7 +380,7 @@ class DatabaseSeeder extends Seeder
 
     protected function seedCatalogs(): void
     {
-        foreach (['PC', 'PlayStation 5', 'Xbox Series', 'Nintendo Switch'] as $name) {
+        foreach (['PC', 'PlayStation 5', 'Xbox Series', 'Nintendo Switch', 'Móvil'] as $name) {
             Plataforma::firstOrCreate(['nombre' => $name]);
         }
 
@@ -373,18 +395,30 @@ class DatabaseSeeder extends Seeder
         $platforms = Plataforma::all();
         $languages = Idioma::all();
 
-        foreach (['Valorant', 'Fortnite', 'Minecraft', 'Rocket League', 'Apex Legends', 'Elden Ring'] as $title) {
-            $game = Juego::firstOrCreate(
+        $games = [
+            'Valorant' => ['Riot Games', '2020-06-02', ['PC', 'PlayStation 5', 'Xbox Series']],
+            'Fortnite' => ['Epic Games', '2017-07-25', ['PC', 'PlayStation 5', 'Xbox Series', 'Nintendo Switch']],
+            'Minecraft' => ['Mojang Studios', '2011-11-18', ['PC', 'PlayStation 5', 'Xbox Series', 'Nintendo Switch', 'Móvil']],
+            'Rocket League' => ['Psyonix', '2015-07-07', ['PC', 'PlayStation 5', 'Xbox Series', 'Nintendo Switch']],
+            'Apex Legends' => ['Respawn Entertainment', '2019-02-04', ['PC', 'PlayStation 5', 'Xbox Series']],
+            'Elden Ring' => ['FromSoftware', '2022-02-25', ['PC', 'PlayStation 5', 'Xbox Series']],
+            'Super Smash Bros. Ultimate' => ['Nintendo', '2018-12-07', ['Nintendo Switch']],
+        ];
+
+        foreach ($games as $title => [$developer, $releaseDate, $gamePlatforms]) {
+            $game = Juego::updateOrCreate(
                 ['titulo' => $title],
                 [
-                    'descripcion' => 'Espacio dedicado a la comunidad para hablar de ' . $title . ', estrategias, contenido y eventos.',
-                    'desarrollador' => fake()->company(),
-                    'fecha_lanzamiento' => fake()->date(),
+                    'descripcion' => 'Espacio dedicado a la comunidad para hablar de '.$title.', estrategias, contenido y eventos.',
+                    'desarrollador' => $developer,
+                    'fecha_lanzamiento' => $releaseDate,
                 ],
             );
 
-            $game->plataformas()->syncWithoutDetaching($platforms->random(random_int(1, 3))->pluck('id'));
-            $game->idiomas()->syncWithoutDetaching($languages->random(random_int(1, 2))->pluck('id'));
+            $game->plataformas()->sync(
+                $platforms->whereIn('nombre', $gamePlatforms)->pluck('id'),
+            );
+            $game->idiomas()->sync($languages->pluck('id'));
         }
     }
 

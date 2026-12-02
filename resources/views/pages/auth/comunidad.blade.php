@@ -25,6 +25,10 @@
                     class="inline-flex items-center rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200">
                     Dashboard
                 </a>
+                <a href="{{ route('public-comunidad.create') }}" wire:navigate
+                    class="inline-flex items-center rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400">
+                    Crear comunidad
+                </a>
                 @endauth
             </div>
         </header>
@@ -119,8 +123,9 @@
                     Puedes crear una comunidad para esports, partidas casuales, torneos regionales o grupos de contenido en Bogotá, Medellín, Cali y el resto de Colombia.
                 </p>
                 <p class="mt-4 text-zinc-500 dark:text-zinc-400">
-                    Revisa las comunidades públicas disponibles o crea una desde Configuración para impulsar tu comunidad gamer.
+                    Revisa las comunidades públicas disponibles o crea tu comunidad gamer.
                 </p>
+                <a href="{{ route('public-comunidad.create') }}" class="mt-4 inline-flex rounded-lg bg-amber-500 px-4 py-2 font-semibold text-zinc-950 hover:bg-amber-400">Crear comunidad</a>
             </div>
             @endforelse
         </div>

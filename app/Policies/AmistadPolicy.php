@@ -9,7 +9,7 @@ class AmistadPolicy
 {
     public function update(User $user, Amistad $item): bool
     {
-        return $item->user_id === $user->id || $item->amigo_id === $user->id;
+        return $item->amigo_id === $user->id && $item->estado === 'pendiente';
     }
 
     public function delete(User $user, Amistad $item): bool

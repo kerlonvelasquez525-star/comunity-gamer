@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Amistad;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,12 +25,22 @@ class AmistadController extends Controller
             ->paginate($request->integer('per_page', 12))
             ->appends($request->query());
 
+        $players = User::query()
+            ->whereKeyNot($user->id)
+            ->whereDoesntHave('amistades', fn ($query) => $query->where('amigo_id', $user->id))
+            ->whereDoesntHave('amistadesRecibidas', fn ($query) => $query->where('user_id', $user->id))
+            ->when($request->filled('buscar'), fn ($query) => $query->where('name', 'like', '%'.$request->string('buscar').'%'))
+            ->orderBy('name')
+            ->paginate(12, ['id', 'name'], 'jugadores')
+            ->appends($request->query());
+
         return $request->expectsJson()
             ? response()->json($items)
             : response()->view('gamer.index', [
                 'resource' => 'amistades',
                 'title' => 'Amistades',
                 'items' => $items,
+                'players' => $players,
                 'team' => (object) ['slug' => null, 'name' => 'Mi perfil'],
             ]);
     }

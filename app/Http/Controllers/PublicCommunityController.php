@@ -13,6 +13,7 @@ class PublicCommunityController extends Controller
     public function index(Request $request): View
     {
         $comunidades = Comunidad::query()
+            ->where('tipo', 'publica')
             ->with(['creador', 'equipo'])
             ->withCount('miembros')
             ->when($request->user(), fn ($query) => $query->with([
@@ -42,24 +43,26 @@ class PublicCommunityController extends Controller
             'idioma' => ['Español', 'Inglés', 'Portugués', 'Francés', 'Multilingüe'],
             'modalidad' => ['Casual', 'Competitiva', 'Ranked', 'Cooperativa', 'Social'],
             'horario' => ['Mañana', 'Tarde', 'Noche', 'Fines de semana', 'Flexible'],
-            'tipo' => ['publica', 'privada', 'cerrada'],
+            'tipo' => ['publica'],
             'nivel' => ['Casual', 'Competitivo', 'Pro gamer'],
             'rango' => ['Sin rango', 'Bronce', 'Plata', 'Oro', 'Platino', 'Diamante', 'Maestro'],
             'estado' => ['Abierta', 'Cerrada', 'En revisión'],
         ];
 
-        $filterOptions = collect($filterCatalog)->mapWithKeys(
-            fn (array $defaults, string $column) => [$column => collect($defaults)
-                ->merge(Comunidad::query()
+        $filterOptions = collect($filterCatalog)->mapWithKeys(function (array $defaults, string $column) {
+            $options = collect($defaults);
+
+            if ($column !== 'tipo') {
+                $options = $options->merge(Comunidad::query()
                     ->whereNotNull($column)
                     ->where($column, '!=', '')
                     ->distinct()
                     ->orderBy($column)
-                    ->pluck($column))
-                ->filter()
-                ->unique()
-                ->values()],
-        );
+                    ->pluck($column));
+            }
+
+            return [$column => $options->filter()->unique()->values()];
+        });
 
         return view('public-community', [
             'items' => $comunidades,
@@ -70,6 +73,7 @@ class PublicCommunityController extends Controller
 
     public function apply(Request $request, Comunidad $comunidad): RedirectResponse
     {
+        abort_unless($comunidad->tipo === 'publica', 404);
         abort_if(in_array(strtolower((string) $comunidad->estado), ['cerrada', 'pausada'], true), 422, 'Esta comunidad no está recibiendo solicitudes.');
 
         if ($comunidad->max_miembros && $comunidad->miembros()->count() >= $comunidad->max_miembros) {

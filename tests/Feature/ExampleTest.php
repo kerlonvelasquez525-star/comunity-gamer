@@ -290,7 +290,7 @@ class ExampleTest extends TestCase
             'team_id' => $team->id,
             'nombre' => 'Comunidad competitiva',
             'descripcion' => 'Comunidad para jugadores competitivos.',
-            'tipo' => 'competitiva',
+            'tipo' => 'publica',
             'estado' => 'Abierta',
             'creador_id' => $admin->id,
         ]);
@@ -320,10 +320,9 @@ class ExampleTest extends TestCase
             'user_id' => $applicant->id,
             'rol' => 'miembro',
         ]);
-        $this->assertDatabaseHas('team_members', [
+        $this->assertDatabaseMissing('team_members', [
             'team_id' => $team->id,
             'user_id' => $applicant->id,
-            'role' => TeamRole::Member->value,
         ]);
     }
 

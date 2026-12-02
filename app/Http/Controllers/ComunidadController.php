@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Comunidad;
 use App\Models\ComunidadSolicitud;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,6 +24,20 @@ class ComunidadController extends Controller
 
         return response()->view('pages.settings.communities', [
             'team' => $team,
+            'action' => route('comunidad.store', $team->slug),
+            'requirementOptions' => $this->communityRequirementOptions(),
+        ]);
+    }
+
+    public function createFromDirectory(Request $request): Response
+    {
+        $team = $this->communityCreationTeam($request);
+        Gate::authorize('create', [Comunidad::class, $team]);
+
+        return response()->view('pages.settings.communities', [
+            'team' => $team,
+            'action' => route('public-comunidad.store'),
+            'requirementOptions' => $this->communityRequirementOptions(),
         ]);
     }
 
@@ -104,6 +119,27 @@ class ComunidadController extends Controller
         $team = $this->currentTeam($request);
         Gate::authorize('create', [Comunidad::class, $team]);
 
+        $comunidad = $this->createCommunity($request, $team);
+
+        return $request->expectsJson()
+            ? response()->json($comunidad, 201)
+            : redirect()->route('comunidad.show', [$team->slug, $comunidad])->with('status', 'Comunidad creada.');
+    }
+
+    public function storeFromDirectory(Request $request): Response
+    {
+        $team = $this->communityCreationTeam($request);
+        Gate::authorize('create', [Comunidad::class, $team]);
+
+        $comunidad = $this->createCommunity($request, $team);
+
+        return $request->expectsJson()
+            ? response()->json($comunidad, 201)
+            : redirect()->route('public-comunidad.index')->with('status', 'Comunidad creada.');
+    }
+
+    private function createCommunity(Request $request, Team $team): Comunidad
+    {
         $validated = $request->validate([
             'nombre' => ['required', 'string', 'max:100'],
             'descripcion' => ['nullable', 'string', 'max:1000'],
@@ -142,9 +178,31 @@ class ComunidadController extends Controller
             return $comunidad;
         });
 
-        return $request->expectsJson()
-            ? response()->json($comunidad, 201)
-            : redirect()->route('comunidad.show', [$team->slug, $comunidad])->with('status', 'Comunidad creada.');
+        return $comunidad;
+    }
+
+    private function communityCreationTeam(Request $request): Team
+    {
+        $team = $request->user()->currentTeam ?? $request->user()->personalTeam();
+
+        abort_if(! $team, 403, 'Tu cuenta no tiene un equipo personal para crear una comunidad.');
+
+        return $team;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function communityRequirementOptions(): array
+    {
+        return [
+            'juego_principal' => ['Fortnite', 'Valorant', 'Minecraft', 'Apex Legends', 'League of Legends', 'Call of Duty', 'GTA V'],
+            'plataforma' => ['PC', 'PlayStation', 'Xbox', 'Nintendo Switch', 'Móvil', 'Multiplataforma'],
+            'region' => ['LATAM', 'Norteamérica', 'Europa', 'Brasil', 'Asia', 'Global'],
+            'idioma' => ['Español', 'Inglés', 'Portugués', 'Francés', 'Multilingüe'],
+            'modalidad' => ['Casual', 'Competitiva', 'Ranked', 'Cooperativa', 'Social'],
+            'horario' => ['Mañana', 'Tarde', 'Noche', 'Fines de semana', 'Flexible'],
+        ];
     }
 
     public function show(Request $request, string $current_team, Comunidad $comunidad): Response
@@ -304,10 +362,7 @@ class ComunidadController extends Controller
             abort(422, 'La comunidad ya alcanzó su capacidad máxima.');
         }
 
-        DB::transaction(function () use ($comunidad, $solicitud, $team): void {
-            $team->members()->syncWithoutDetaching([
-                $solicitud->user_id => ['role' => 'member'],
-            ]);
+        DB::transaction(function () use ($comunidad, $solicitud): void {
             $comunidad->miembros()->syncWithoutDetaching([
                 $solicitud->user_id => ['rol' => 'miembro'],
             ]);

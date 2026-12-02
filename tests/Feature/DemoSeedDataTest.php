@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Juego;
 use App\Models\noticias;
 use App\Models\NoticiasComentario;
 use App\Models\Publicacion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 class DemoSeedDataTest extends TestCase
@@ -56,6 +58,27 @@ class DemoSeedDataTest extends TestCase
             ->assertSee('Estrategia y Guias')
             ->assertSee('Torneos Nexus')
             ->assertSee('Iniciar sesión para solicitar ingreso');
+    }
+
+    public function test_seeded_communities_and_game_platforms_are_gamer_specific(): void
+    {
+        $this->assertSame(0, Artisan::call('db:seed'));
+
+        $this->assertDatabaseHas('comunidades', [
+            'nombre' => 'Arena Creativa',
+            'juego_principal' => 'Super Smash Bros. Ultimate',
+            'plataforma' => 'Nintendo Switch',
+            'rango' => 'Oro',
+        ]);
+
+        $valorant = Juego::query()->where('titulo', 'Valorant')->firstOrFail();
+        $smash = Juego::query()->where('titulo', 'Super Smash Bros. Ultimate')->firstOrFail();
+
+        $this->assertSame(
+            ['PC', 'PlayStation 5', 'Xbox Series'],
+            $valorant->plataformas()->orderBy('nombre')->pluck('nombre')->all(),
+        );
+        $this->assertSame(['Nintendo Switch'], $smash->plataformas()->pluck('nombre')->all());
     }
 
     public function test_guest_comment_is_saved_after_login(): void

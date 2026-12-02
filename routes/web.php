@@ -48,6 +48,13 @@ Route::get('noticias-publicas', [PublicNewsController::class, 'publicIndex'])
 Route::get('comunidad-publica', [PublicCommunityController::class, 'index'])
     ->name('public-comunidad.index');
 
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::get('comunidad-publica/crear', [ComunidadController::class, 'createFromDirectory'])
+        ->name('public-comunidad.create');
+    Route::post('comunidad-publica', [ComunidadController::class, 'storeFromDirectory'])
+        ->name('public-comunidad.store');
+});
+
 Route::post('comunidad-publica/{comunidad}/solicitar', [PublicCommunityController::class, 'apply'])
     ->middleware(['auth', 'verified'])
     ->name('public-comunidad.apply');

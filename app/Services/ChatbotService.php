@@ -2,11 +2,12 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ChatbotService
 {
+    public function __construct(private readonly ActiveUserCounter $activeUserCounter) {}
+
     /**
      * Devuelve una respuesta predefinida sin guardar ni reenviar la pregunta.
      */
@@ -41,7 +42,7 @@ class ChatbotService
      */
     private function onlineUsersResponse(): array
     {
-        $count = $this->onlineUserCount();
+        $count = $this->activeUserCounter->count();
 
         return [
             'intent' => 'online_users',
@@ -86,17 +87,6 @@ class ChatbotService
     {
         return preg_match('/\b(cuantos|cuantas|numero|cantidad)\b.*\b(usuarios?|personas?)\b.*\b(linea|online|conectad)/', $question) === 1
             || preg_match('/\b(usuarios?|personas?)\b.*\b(linea|online|conectad)/', $question) === 1;
-    }
-
-    private function onlineUserCount(): int
-    {
-        $cutoff = now()->subMinutes((int) config('session.lifetime', 120))->timestamp;
-
-        return (int) DB::table(config('session.table', 'sessions'))
-            ->whereNotNull('user_id')
-            ->where('last_activity', '>=', $cutoff)
-            ->distinct('user_id')
-            ->count('user_id');
     }
 
     /**

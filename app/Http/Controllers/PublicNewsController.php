@@ -6,10 +6,10 @@ use App\Models\noticias;
 use App\Models\NoticiasComentario;
 use App\Models\Publicacion;
 use App\Models\User;
+use App\Services\ActiveUserCounter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
@@ -23,7 +23,7 @@ class PublicNewsController extends Controller
     /**
      * Carga la vista pública con las últimas noticias oficiales del sistema.
      */
-    public function index(): View
+    public function index(ActiveUserCounter $activeUserCounter): View
     {
         if (auth()->check() && session()->has('pending_public_comment')) {
             $pendingComment = session()->pull('pending_public_comment');
@@ -43,19 +43,7 @@ class PublicNewsController extends Controller
         }
 
         $totalUsuarios = User::query()->count();
-        $actividadDesde = Carbon::now()->subDays(30);
-        $usuariosActivos = collect()
-            ->merge(User::query()->where('created_at', '>=', $actividadDesde)->pluck('id'))
-            ->merge(Publicacion::query()->where('created_at', '>=', $actividadDesde)->pluck('user_id'))
-            ->merge(NoticiasComentario::query()->where('created_at', '>=', $actividadDesde)->pluck('user_id'))
-            ->merge(
-                \DB::table('miembros_comunidad')
-                    ->where('created_at', '>=', $actividadDesde)
-                    ->pluck('user_id'),
-            )
-            ->filter()
-            ->unique()
-            ->count();
+        $usuariosActivos = $activeUserCounter->count();
         $postsDiarios = Publicacion::query()->count() + noticias::query()
             ->whereNull('team_id')
             ->where('es_oficial', true)

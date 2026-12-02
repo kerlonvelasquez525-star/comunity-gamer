@@ -9,6 +9,7 @@ use App\Models\Publicacion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class DemoSeedDataTest extends TestCase
@@ -31,13 +32,21 @@ class DemoSeedDataTest extends TestCase
         $usersCount = User::count();
         $officialNewsCount = noticias::query()->whereNull('team_id')->where('es_oficial', true)->count();
         $postCount = Publicacion::query()->count() + $officialNewsCount;
-        $verifiedUsers = User::query()->whereNotNull('email_verified_at')->count();
-        $telemetry = $usersCount > 0 ? round(($verifiedUsers / $usersCount) * 100, 1) : 0;
+        $activeUser = User::query()->firstOrFail();
+
+        DB::table('sessions')->insert([
+            'id' => 'active-homepage-session',
+            'user_id' => $activeUser->id,
+            'payload' => 'active',
+            'last_activity' => now()->timestamp,
+        ]);
+
+        $telemetry = $usersCount > 0 ? round((1 / $usersCount) * 100, 1) : 0;
 
         $this->get('/')->assertOk()
-            ->assertSee((string) $usersCount)
+            ->assertSee('>1<', false)
             ->assertSee((string) $postCount)
-            ->assertSee((string) $telemetry.'%');
+            ->assertSee(str_replace('.', ',', (string) $telemetry).'%');
     }
 
     public function test_public_community_page_displays_database_community_cards(): void

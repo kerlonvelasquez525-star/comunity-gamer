@@ -9,6 +9,7 @@ use App\Models\NoticiasComentario;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
@@ -27,7 +28,7 @@ class ExampleTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee(route('public-noticias.index'))
-            ->assertDontSee(route('home') . '#comentarios')
+            ->assertDontSee(route('home').'#comentarios')
             ->assertSee(route('public-comunidad.index'))
             ->assertSee(route('public-problemas.index'));
     }
@@ -78,7 +79,7 @@ class ExampleTest extends TestCase
         $this->get(route('public-comunidad.index'))
             ->assertOk()
             ->assertSee('Comunidades activas')
-            ->assertSee('href="' . route('home') . '" class="brand-logo" aria-label="Ir al inicio"', false)
+            ->assertSee('href="'.route('home').'" class="brand-logo" aria-label="Ir al inicio"', false)
             ->assertSee(route('home'))
             ->assertSee(route('public-noticias.index'))
             ->assertSee(route('public-problemas.index'));
@@ -92,7 +93,7 @@ class ExampleTest extends TestCase
         $this->actingAs($user)
             ->get(route('public-comunidad.index'))
             ->assertOk()
-            ->assertSee('href="' . route('home') . '" class="brand-logo" aria-label="Ir al inicio"', false)
+            ->assertSee('href="'.route('home').'" class="brand-logo" aria-label="Ir al inicio"', false)
             ->assertSee(route('home'))
             ->assertSee(route('dashboard', $team->slug))
             ->assertSee('Panel')
@@ -202,10 +203,17 @@ class ExampleTest extends TestCase
         ]);
     }
 
-    public function test_public_home_telemetry_reflects_users_active_in_the_last_thirty_days(): void
+    public function test_public_home_telemetry_reflects_users_with_recent_authenticated_sessions(): void
     {
         User::factory()->create(['created_at' => now()->subDays(45)]);
         $activeUser = User::factory()->create(['created_at' => now()->subDays(10)]);
+
+        DB::table('sessions')->insert([
+            'id' => 'recent-authenticated-session',
+            'user_id' => $activeUser->id,
+            'payload' => 'active',
+            'last_activity' => now()->timestamp,
+        ]);
 
         noticias::create([
             'titulo' => 'Noticia para medir actividad',

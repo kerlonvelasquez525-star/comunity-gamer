@@ -39,6 +39,20 @@ php artisan serve
 
 En otra terminal, `npm run dev` inicia Vite con recarga de recursos frontend.
 
+## Despliegue y usuarios activos
+
+El contador de usuarios activos de la portada consulta las sesiones autenticadas recientes. En producción, configura `SESSION_DRIVER=database` y `SESSION_TABLE=sessions` en el entorno de la aplicación. La tabla `sessions` se crea con las migraciones de Laravel.
+
+Después de actualizar el código o las variables en AlwaysData, ejecuta desde la raíz de Laravel:
+
+```bash
+php artisan migrate --force
+php artisan optimize:clear
+php artisan config:cache
+```
+
+Confirma que el despliegue usa la misma base de datos configurada en `DB_*`. No ejecutes `php artisan db:seed` en producción: esos usuarios son datos de demostración.
+
 ## Verificación
 
 ```powershell

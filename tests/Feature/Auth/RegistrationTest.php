@@ -35,6 +35,18 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_registration_rejects_an_invalid_email_format(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'John Doe',
+            'email' => 'correo-invalido',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseMissing('users', ['email' => 'correo-invalido']);
+    }
+
     public function test_registration_shows_open_public_communities_for_optional_requests(): void
     {
         Comunidad::create([

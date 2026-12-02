@@ -3,36 +3,9 @@
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div><p class="text-sm font-semibold uppercase tracking-[0.18em] text-amber-600">{{ $team->name }}</p><h1 class="mt-2 text-3xl font-bold">{{ $title }}</h1></div>
             @if (Route::has($resource.'.create'))<a href="{{ route($resource.'.create', $team->slug) }}" class="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-zinc-950 hover:bg-amber-400">Crear nuevo</a>@endif
+            @if ($resource === 'amistades')<a href="{{ route('jugadores.index') }}" class="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-zinc-950 hover:bg-amber-400">Buscar jugadores</a>@endif
         </div>
         @if (session('status'))<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</div>@endif
-        @if ($resource === 'amistades')
-            <section class="space-y-4 rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-                <div>
-                    <h2 class="text-xl font-semibold">Conectar con jugadores</h2>
-                    <p class="mt-1 text-sm text-zinc-500">Busca usuarios de toda la plataforma y envíales una solicitud de amistad.</p>
-                </div>
-                <form method="GET" action="{{ route('amistades.index') }}" class="flex flex-wrap gap-3">
-                    <input type="search" name="buscar" value="{{ request('buscar') }}" maxlength="100" placeholder="Buscar por nombre" aria-label="Buscar jugadores" class="min-w-56 flex-1 rounded-lg border-zinc-300 dark:border-zinc-600 dark:bg-zinc-800">
-                    <button type="submit" class="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-zinc-950 hover:bg-amber-400">Buscar</button>
-                </form>
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    @forelse ($players as $player)
-                        <article class="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 p-4 dark:border-zinc-700">
-                            <span class="font-medium">{{ $player->name }}</span>
-                            <form method="POST" action="{{ route('amistades.store') }}">
-                                @csrf
-                                <input type="hidden" name="amigo_id" value="{{ $player->id }}">
-                                <button type="submit" class="rounded-lg bg-amber-500 px-3 py-2 text-sm font-semibold text-zinc-950 hover:bg-amber-400">Agregar</button>
-                            </form>
-                        </article>
-                    @empty
-                        <p class="text-sm text-zinc-500 sm:col-span-2 lg:col-span-3">No encontramos jugadores nuevos con ese nombre.</p>
-                    @endforelse
-                </div>
-                {{ $players->links() }}
-            </section>
-            <h2 class="text-xl font-semibold">Solicitudes y amistades</h2>
-        @endif
         <div class="grid gap-4 md:grid-cols-2">
             @forelse ($items as $item)
                 @php

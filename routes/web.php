@@ -24,6 +24,7 @@ use App\Http\Controllers\PublicNewsController;
 use App\Http\Controllers\ReaccionController;
 use App\Http\Controllers\ReporteModeracionController;
 use App\Http\Controllers\ReporteSoporteController;
+use App\Http\Controllers\UserDiscoveryController;
 use App\Http\Middleware\EnsureTeamMembership;
 use App\Http\Middleware\SetTeamUrlDefaults;
 use Illuminate\Support\Facades\Route;
@@ -81,6 +82,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         ->name('chat.bot.answer');
     Route::get('chat/{recipient}', [ChatController::class, 'show'])->name('chat.show');
     Route::post('chat/{recipient}', [ChatController::class, 'store'])->name('chat.store');
+    Route::get('jugadores', [UserDiscoveryController::class, 'index'])->name('jugadores.index');
     Route::get('amistades', [AmistadController::class, 'index'])->name('amistades.index');
     Route::post('amistades', [AmistadController::class, 'store'])->name('amistades.store');
     Route::patch('amistades/{amistad}/accept', [AmistadController::class, 'accept'])->name('amistades.accept');

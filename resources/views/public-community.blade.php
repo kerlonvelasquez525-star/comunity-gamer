@@ -70,7 +70,7 @@
                 <h1 id="community-title" class="official-news-title">Comunidades activas</h1>
                 <p class="hero-description">Explora grupos de jugadores, descubre partidas y comparte intereses sin necesidad de registrarte.</p>
                 @auth
-                    <a href="{{ route('public-comunidad.create') }}" class="official-news-link community-join-button">Crear mi comunidad</a>
+                    <a href="{{ route('public-comunidad.create') }}" class="community-create-link">Crear comunidad</a>
                 @endauth
             </div>
 

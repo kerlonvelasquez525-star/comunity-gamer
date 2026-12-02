@@ -22,7 +22,7 @@
                 <flux:navbar.item icon="users" :href="route('comunidad.index', auth()->user()?->currentTeam?->slug ?? request()->route('current_team'))" :current="request()->routeIs('comunidad.*')" wire:navigate>
                     Comunidades
                 </flux:navbar.item>
-                <flux:navbar.item icon="user-plus" :href="route('amistades.index')" :current="request()->routeIs('amistades.*')" wire:navigate>
+                <flux:navbar.item icon="user-plus" :href="route('jugadores.index')" :current="request()->routeIs('jugadores.*')" wire:navigate>
                     Jugadores
                 </flux:navbar.item>
                 <flux:navbar.item icon="bug-ant" :href="route('problemas.index')" :current="request()->routeIs('problemas.*')" wire:navigate>
@@ -83,7 +83,7 @@
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="newspaper" :href="route('noticias.index')" :current="request()->routeIs('noticias.*')" wire:navigate>Noticias</flux:sidebar.item>
                     <flux:sidebar.item icon="users" :href="route('comunidad.index', auth()->user()?->currentTeam?->slug ?? request()->route('current_team'))" :current="request()->routeIs('comunidad.*')" wire:navigate>Comunidades</flux:sidebar.item>
-                    <flux:sidebar.item icon="user-plus" :href="route('amistades.index')" :current="request()->routeIs('amistades.*')" wire:navigate>Jugadores</flux:sidebar.item>
+                    <flux:sidebar.item icon="user-plus" :href="route('jugadores.index')" :current="request()->routeIs('jugadores.*')" wire:navigate>Jugadores</flux:sidebar.item>
                     <flux:sidebar.item icon="bug-ant" :href="route('problemas.index')" :current="request()->routeIs('problemas.*')" wire:navigate>Soporte</flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>

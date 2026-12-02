@@ -320,6 +320,8 @@ body:has(.community-public-section) {
 .public-home .community-public-filters > a:hover { color: var(--home-text); }
 .public-home .community-join-state { display: block; color: var(--home-muted); font-size: .78rem; line-height: 1.4; }
 .public-home .community-join-state.is-accepted { color: var(--home-accent); }
+.public-home .community-create-link { display: inline-flex; align-items: center; margin-top: .5rem; padding: .7rem 1rem; border: 1px solid var(--home-brand); border-radius: .6rem; background: var(--home-brand); color: #17120a; font-size: .85rem; font-weight: 700; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+.public-home .community-create-link:hover { background: #ffc15c; transform: translateY(-1px); }
 .public-home .community-join-button { padding: 0; border: 0; background: transparent; cursor: pointer; }
 .public-home .community-filter-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; }
 .public-home .community-filter-tags span { padding: .25rem .45rem; border: 1px solid var(--home-border); border-radius: 999px; color: var(--home-muted); font-size: .65rem; }

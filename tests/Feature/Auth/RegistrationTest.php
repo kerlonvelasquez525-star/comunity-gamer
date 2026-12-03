@@ -15,7 +15,9 @@ class RegistrationTest extends TestCase
     {
         $response = $this->get(route('register'));
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertSee('al menos 8 caracteres')
+            ->assertSee('incluir una letra y un símbolo');
     }
 
     public function test_new_users_can_register(): void
@@ -23,8 +25,8 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Gamer#01',
+            'password_confirmation' => 'Gamer#01',
         ]);
 
         $user = User::where('email', 'test@example.com')->first();
@@ -40,11 +42,36 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'correo-invalido',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Gamer#01',
+            'password_confirmation' => 'Gamer#01',
         ])->assertSessionHasErrors('email');
 
         $this->assertDatabaseMissing('users', ['email' => 'correo-invalido']);
+    }
+
+    public function test_registration_requires_eight_characters_a_letter_and_a_symbol(): void
+    {
+        foreach ([
+            'short@example.com' => 'Abc!',
+            'no-letter@example.com' => '12345678!',
+            'no-symbol@example.com' => 'Gamer123',
+        ] as $email => $password) {
+            $this->post(route('register.store'), [
+                'name' => 'Gamer',
+                'email' => $email,
+                'password' => $password,
+                'password_confirmation' => $password,
+            ])->assertSessionHasErrors('password');
+        }
+
+        $this->post(route('register.store'), [
+            'name' => 'Gamer',
+            'email' => 'valid-password@example.com',
+            'password' => 'Gamer#01',
+            'password_confirmation' => 'Gamer#01',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['email' => 'valid-password@example.com']);
     }
 
     public function test_registration_shows_open_public_communities_for_optional_requests(): void
@@ -83,8 +110,8 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'New Gamer',
             'email' => 'new-gamer@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Gamer#01',
+            'password_confirmation' => 'Gamer#01',
             'comunidades' => [$firstCommunity->id, $secondCommunity->id],
         ]);
 
@@ -124,8 +151,8 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'New Gamer',
             'email' => 'new-gamer@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Gamer#01',
+            'password_confirmation' => 'Gamer#01',
             'comunidades' => [$community->id],
         ])->assertSessionHasErrors('comunidades.0');
 
@@ -150,8 +177,8 @@ class RegistrationTest extends TestCase
         $this->post(route('register.store'), [
             'name' => 'New Gamer',
             'email' => 'new-gamer@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Gamer#01',
+            'password_confirmation' => 'Gamer#01',
             'comunidades' => [$community->id],
         ])->assertSessionHasErrors('comunidades');
 

@@ -83,8 +83,12 @@
                         name="password"
                         placeholder="••••••••"
                         autocomplete="new-password"
+                        aria-describedby="password-requirements"
                         passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                         required>
+                    <p id="password-requirements" class="text-sm text-zinc-400">
+                        La contraseña debe tener al menos 8 caracteres, incluir una letra y un símbolo (por ejemplo: !, @ o #).
+                    </p>
                     @error('password')
                     <span class="field-error">{{ $message }}</span>
                     @enderror

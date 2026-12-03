@@ -31,6 +31,9 @@
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
+            <p class="text-sm text-zinc-500">
+                La contraseña debe tener al menos 8 caracteres, incluir una letra y un símbolo (por ejemplo: !, @ o #).
+            </p>
 
             <!-- Confirm Password -->
             <flux:input

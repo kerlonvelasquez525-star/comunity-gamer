@@ -12,6 +12,7 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 
 - El sistema debe mostrar una página pública principal.
 - La portada debe presentar noticias oficiales destacadas, métricas generales y enlaces a noticias, comunidades y soporte.
+- Si muestra el indicador de usuarios activos, debe calcularlo con sesiones autenticadas recientes; no debe presentarlo como presencia en tiempo real.
 - Las noticias públicas deben obtenerse sin necesidad de pertenecer a un equipo.
 
 ### RF-02. Navegación de noticias públicas
@@ -29,6 +30,9 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 ### RF-04. Registro e inicio de sesión
 
 - El sistema debe permitir registrar usuarios.
+- El correo debe cumplir un formato RFC válido; la validación de formato es independiente de la verificación posterior del buzón.
+- La contraseña debe tener al menos 8 caracteres, una letra y un símbolo. La regla no exige mayúsculas ni números y no limita la contraseña a un máximo de 8 caracteres.
+- La interfaz debe mostrar estos requisitos durante el registro y las operaciones de contraseña aplicables.
 - El sistema debe permitir iniciar y cerrar sesión.
 - El sistema debe permitir recuperar y restablecer contraseñas mediante correo.
 - El sistema debe permitir confirmar la contraseña antes de realizar acciones protegidas.
@@ -97,10 +101,13 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 - El catálogo debe admitir filtros por juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango y estado.
 - El sistema debe permitir consultar el detalle de una comunidad pública.
 - Un usuario autenticado y verificado debe poder solicitar ingreso.
+- El catálogo debe ofrecer una acción separada para crear una comunidad a usuarios autenticados y verificados.
 
 ### RF-14. Gestión de comunidades
 
 - Un usuario autorizado debe poder crear, consultar, editar y eliminar comunidades dentro de un equipo.
+- Un usuario autenticado y verificado debe poder crear una comunidad desde el catálogo público, sin que esa acción implique crear un equipo.
+- La creación pública debe requerir un nombre y permitir elegir requisitos como juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango, estado, capacidad e imagen.
 - Una comunidad debe admitir nombre, descripción, imagen, juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango y estado.
 - El creador debe quedar registrado como administrador al crear la comunidad.
 - El sistema debe permitir invitar miembros y aceptar o rechazar solicitudes.
@@ -149,6 +156,9 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 
 ### RF-22. Amistades
 
+- El usuario debe poder buscar otros usuarios por nombre (hasta 100 caracteres) y filtrar el directorio por estado activo, inactivo o todos.
+- El estado activo debe basarse en sesiones autenticadas recientes según el periodo configurado, no en una conexión en tiempo real.
+- Los resultados no deben incluir al usuario actual ni relaciones de amistad existentes o pendientes.
 - El usuario debe poder enviar solicitudes de amistad.
 - El usuario receptor debe poder aceptar o rechazar una solicitud.
 - El usuario autorizado debe poder eliminar una amistad existente.
@@ -244,6 +254,7 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 - Las sesiones deben invalidarse y regenerarse después de cerrar sesión.
 - Las acciones críticas deben exigir confirmación de contraseña cuando la configuración lo determine.
 - Las claves e información sensible no deben incluirse en el repositorio ni exponerse al cliente.
+- Las credenciales y los registros generados por seeders de demostración no deben utilizarse en producción.
 
 ### RNF-05. Integridad y validación
 
@@ -264,6 +275,7 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 - La navegación debe conservar el contexto del equipo seleccionado.
 - Los errores de validación y autorización deben comunicarse al usuario.
 - Las páginas administrativas deben ofrecer estados claros para creación, edición y confirmación de eliminación.
+- El formulario de registro y los formularios de contraseña deben mostrar la política vigente: mínimo 8 caracteres, una letra y un símbolo.
 
 ### RNF-08. Rendimiento
 
@@ -303,6 +315,7 @@ Los requerimientos fueron obtenidos de las rutas implementadas, la documentació
 - `APP_DEBUG` debe permanecer desactivado en producción.
 - `migrate:fresh --seed` no debe ejecutarse contra una base real.
 - Las cuentas y contraseñas de demostración deben retirarse o cambiarse antes de publicar.
+- Para contar usuarios activos en producción, la aplicación debe usar `SESSION_DRIVER=database`, `SESSION_TABLE=sessions` y tener ejecutadas las migraciones que crean la tabla `sessions`.
 
 ### RNF-13. Límites y tamaños
 

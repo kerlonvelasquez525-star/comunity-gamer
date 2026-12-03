@@ -92,14 +92,14 @@ Para reconstruir la base completa en desarrollo:
 php artisan migrate:fresh --seed
 ```
 
-La cuenta de prueba es:
+La cuenta principal del seeder es:
 
 ```text
-Correo: test@example.com
-Contraseña: password
+Correo: admin@nexuscommunity.test
+Contraseña: password123
 ```
 
-La contraseña anterior es únicamente para desarrollo. Debe cambiarse o deshabilitarse en entornos reales.
+El seeder también crea usuarios con nombres gamer y correos `demoN@nexuscommunity.test`; todos usan la misma contraseña de demostración. Estas cuentas y contraseñas son exclusivamente para desarrollo y pruebas. No ejecutes el seeder ni uses estas credenciales en producción.
 
 ## 4. Tipos de usuario y contexto de equipo
 
@@ -120,7 +120,9 @@ Además puede:
 - Seleccionar y administrar sus equipos según su rol.
 - Crear publicaciones, comentarios y contenido permitido.
 - Solicitar ingreso a comunidades públicas.
+- Buscar usuarios activos e inactivos y enviar solicitudes de amistad.
 - Usar chat privado, amistades, notificaciones y asistente.
+- Crear una comunidad desde el catálogo público, separadamente de crear un equipo.
 - Crear problemas o reportes desde el equipo.
 
 ### Propietario y administrador
@@ -153,7 +155,9 @@ Fortify gestiona el ciclo de autenticación:
 
 Las rutas sensibles usan middleware de autenticación, verificación y, cuando corresponde, confirmación de contraseña. Hay límites de intentos para login, 2FA y passkeys.
 
-En producción, las reglas de contraseña son más estrictas que en desarrollo: longitud mínima, mayúsculas, minúsculas, números, símbolos y comprobación contra contraseñas filtradas.
+El correo debe tener un formato válido (`email:rfc`) y luego verificarse mediante el enlace enviado a esa dirección. La validación de formato no confirma por sí sola que el buzón exista o reciba mensajes.
+
+La regla de contraseña se aplica en todos los entornos: mínimo 8 caracteres, al menos una letra y al menos un símbolo. No se exige mayúscula ni número, y la regla no establece un máximo de 8 caracteres. La interfaz muestra estos requisitos durante el registro, el restablecimiento y el cambio de contraseña.
 
 ## 6. Configuración de cuenta
 
@@ -164,10 +168,12 @@ La sección `/settings` redirige a las opciones de cuenta. Las páginas principa
 - `/settings/security`: contraseña, sesiones, 2FA y passkeys.
 - `/settings/teams`: equipos del usuario.
 - `/settings/teams/{team}`: edición de un equipo autorizado.
-- `/settings/communities`: creación de comunidades del equipo actual.
+- `/settings/communities`: configuración de comunidades del usuario.
 - `/.well-known/passkey-endpoints`: metadatos de passkeys.
 
 La eliminación de cuenta y cambios de seguridad requieren validaciones adicionales para evitar acciones accidentales.
+
+La creación independiente de comunidades está disponible en `GET /comunidad-publica/crear` y `POST /comunidad-publica`; requiere autenticación y correo verificado. No equivale a crear un equipo.
 
 ## 7. Portada pública
 
@@ -191,6 +197,8 @@ La portada presenta:
 - Acciones distintas para visitantes y usuarios autenticados.
 
 Las noticias mostradas en la portada son registros de `noticias` con `team_id = null` y `es_oficial = true`.
+
+El indicador de usuarios activos se calcula a partir de sesiones autenticadas recientes, dentro del periodo de sesión configurado. No representa una conexión en tiempo real. En producción, el contador requiere `SESSION_DRIVER=database`, `SESSION_TABLE=sessions` y la tabla `sessions` creada por migraciones.
 
 ## 8. Noticias públicas
 
@@ -313,6 +321,17 @@ Nombre: public-comunidad.apply
 ```
 
 La solicitud se rechaza si la comunidad está cerrada, llena o si el usuario ya pertenece a ella. Los estados habituales son `pendiente`, `aceptada` y `rechazada`.
+
+### Creación desde el catálogo público
+
+Un usuario autenticado y verificado puede seleccionar «Crear comunidad» desde `/comunidad-publica`. El formulario solicita el nombre y permite configurar descripción, juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango, estado, límite de miembros e imagen. Salvo el nombre, estos datos son opcionales; el límite, si se indica, debe estar entre 2 y 500. Esta acción crea una comunidad, no un equipo, y registra al creador como administrador.
+
+```text
+GET  /comunidad-publica/crear
+POST /comunidad-publica
+Nombres: public-comunidad.create, public-comunidad.store
+Acceso: auth + verified
+```
 
 ### Catálogo dentro de un equipo
 
@@ -484,7 +503,10 @@ El asistente responde con reglas locales sobre privacidad, seguridad, equipos, n
 
 ## 17. Amistades
 
+El directorio `GET /jugadores` permite buscar por nombre y filtrar por todos, activos o inactivos. La lista excluye al usuario actual y a usuarios con una relación de amistad existente o pendiente. Desde los resultados se puede enviar una solicitud; `GET /amistades` sirve para gestionar amistades y solicitudes recibidas. El estado activo se basa en sesiones autenticadas recientes dentro de `session.lifetime`, por lo que no equivale a presencia en tiempo real. Ambas funciones requieren autenticación y correo verificado.
+
 ```text
+GET    /jugadores
 GET    /amistades
 POST   /amistades
 PATCH  /amistades/{amistad}/accept
@@ -615,10 +637,10 @@ Las foreign keys y las tablas intermedias se definen en `database/migrations`. L
 
 ## 23. Datos demo del DatabaseSeeder
 
-`database/seeders/DatabaseSeeder.php` prepara un escenario completo:
+`database/seeders/DatabaseSeeder.php` prepara un escenario gamer sintético para desarrollo y pruebas:
 
-- Cuenta `test@example.com` verificada.
-- Usuarios adicionales.
+- Cuenta `admin@nexuscommunity.test` verificada y contraseña demo `password123`.
+- Usuarios de prueba con nombres gamer y correos `demoN@nexuscommunity.test`.
 - Equipo compartido `nexus-demo-community`.
 - Usuarios asociados al equipo.
 - Tres conversaciones privadas de ejemplo para la cuenta de prueba.
@@ -767,7 +789,8 @@ storage/
 ## 29. Recomendaciones de operación
 
 - No usar `migrate:fresh --seed` sobre una base con información real.
-- No conservar la contraseña demo en producción.
+- No ejecutar seeders de demostración en producción ni conservar sus contraseñas.
+- Mantener `SESSION_DRIVER=database` y la tabla `sessions` disponibles en producción si se necesita el contador de usuarios activos.
 - Mantener `APP_DEBUG=false` en producción.
 - Ejecutar `npm run build` antes de publicar cambios frontend.
 - Ejecutar pruebas después de modificar rutas, policies o seeders.

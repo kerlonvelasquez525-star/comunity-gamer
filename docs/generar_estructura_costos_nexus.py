@@ -220,7 +220,8 @@ def build_document(output_path: Path, margin_percent: float) -> tuple[int, int, 
         "Aplicacion principal Laravel 13 con PHP 8.3, Blade, Livewire, Fortify, Eloquent y Vite.",
         "Interfaz construida con Tailwind CSS y componentes Flux.",
         "Servicio opcional independiente en TypeScript, Express y Prisma.",
-        "Modulos operativos: autenticacion, equipos, comunidades, noticias, chat, canales, foros, soporte y moderacion.",
+        "Modulos operativos: autenticacion con verificacion de correo, busqueda de jugadores activos/inactivos, amistades y creacion publica de comunidades separada de equipos.",
+        "Incluye equipos, noticias, chat, canales, foros, soporte y moderacion; los seeders son datos gamer sinteticos de desarrollo, no datos de usuarios.",
         "Sincronizacion oficial de noticias mediante RSS/XML cada seis horas.",
         "Bases compatibles: MySQL/MariaDB o SQLite; el directorio comunitario usa SQLite por defecto.",
     ]
@@ -233,7 +234,8 @@ def build_document(output_path: Path, margin_percent: float) -> tuple[int, int, 
         "Nexus Community requiere mantenimiento para sus modulos y actualizaciones oficiales.",
         "Los costos variables crecen con usuarios activos, trafico, almacenamiento, integraciones externas y volumen de proyectos.",
         f"El margen de {margin_percent:.0f}% se calcula sobre el costo total.",
-        "La infraestructura real debe validarse con cotizaciones de hosting, base de datos, almacenamiento, dominio, correo y herramientas.",
+        "Los importes son estimaciones ilustrativas en COP, no tarifas confirmadas ni cotizaciones de proveedores.",
+        "La infraestructura real debe validarse con cotizaciones vigentes de hosting, base de datos, almacenamiento, dominio, correo y herramientas.",
     ]
     for assumption in assumptions:
         document.add_paragraph(assumption, style="List Bullet")

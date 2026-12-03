@@ -42,7 +42,8 @@
   <text x="730" y="220" class="box-text">/comunidad-publica</text>
   <text x="730" y="248" class="small">Explorar comunidades</text>
   <text x="730" y="272" class="small">Solicitar acceso</text>
-  <text x="730" y="294" class="small">Sin pertenecer a un equipo</text>
+  <text x="730" y="294" class="small">Crear comunidad (auth + verified)</text>
+  <text x="730" y="314" class="small">Separado de crear equipo</text>
 
   <rect x="1020" y="150" width="260" height="170" rx="18" class="public"/>
   <text x="1050" y="190" class="box-title">SOPORTE</text>
@@ -77,17 +78,16 @@
 
   <rect x="1240" y="430" width="260" height="210" rx="18" class="social"/>
   <text x="1270" y="470" class="box-title">SOCIAL</text>
-  <text x="1270" y="500" class="box-text">/chatbot</text>
-  <text x="1270" y="528" class="small">/chat/{recipient}</text>
-  <text x="1270" y="556" class="small">/amistades</text>
-  <text x="1270" y="584" class="small">/notificaciones</text>
-  <text x="1270" y="612" class="small">Asistente + mensajes</text>
+  <text x="1270" y="500" class="box-text">/chatbot • /chat</text>
+  <text x="1270" y="528" class="small">/jugadores: buscar</text>
+  <text x="1270" y="556" class="small">Activos e inactivos</text>
+  <text x="1270" y="584" class="small">/amistades</text>
+  <text x="1270" y="612" class="small">Solicitudes y notificaciones</text>
 
   <rect x="560" y="700" width="480" height="150" rx="18" class="optional"/>
   <text x="590" y="740" class="box-title">DIRECTORIO DE COMUNIDADES (OPCIONAL)</text>
   <text x="590" y="774" class="small">community-directory/</text>
   <text x="590" y="800" class="small">TypeScript + Prisma + API independiente</text>
-  </rect>
 
   <path d="M310 235 H380" class="arrow"/>
   <path d="M640 235 H700" class="arrow"/>

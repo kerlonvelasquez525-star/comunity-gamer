@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from docx import Document
@@ -99,10 +100,10 @@ def add_table(document, headers, rows, widths):
 
 cases = [
     ("TC-01", "RF-04, RF-05, RF-07, RF-13, RF-14, RNF-03, RNF-05",
-     "Registrar cuenta y solicitar ingreso a comunidades abiertas.",
+     "Validar registro, formato de correo, política de contraseña y solicitudes a comunidades públicas.",
      "Comunidades públicas, privadas y llenas disponibles.",
-     "Nombre, correo, contraseña, confirmación e IDs públicos.",
-     "1. Abrir registro. 2. Verificar comunidades visibles. 3. Registrar. 4. Seleccionar comunidades. 5. Confirmar solicitudes sin membresía. 6. Intentar privada o llena."),
+     "Nombre, correo RFC válido/inválido, contraseña válida/inválida y IDs públicos.",
+     "1. Abrir registro y revisar requisitos visibles. 2. Rechazar correo mal formado y contraseñas sin 8 caracteres, letra o símbolo. 3. Registrar con datos válidos. 4. Solicitar ingreso. 5. Intentar comunidad privada o llena."),
     ("TC-02", "RF-04, RF-05, RF-06, RF-07, RNF-03, RNF-04, RNF-14",
      "Validar acceso por contraseña, 2FA/passkey y cierre de sesión.",
      "Usuario registrado; 2FA disponible.",
@@ -173,25 +174,37 @@ cases = [
      "Dependencias instaladas.",
      "Código actual y entorno.",
      "1. Ejecutar Pint. 2. Ejecutar PHPStan. 3. Ejecutar PHPUnit. 4. Compilar Vite. 5. Revisar entorno. 6. Confirmar ausencia de migración destructiva."),
+    ("TC-16", "RF-22, RNF-03, RNF-06, RNF-07",
+     "Buscar jugadores por nombre y estado y enviar solicitudes de amistad.",
+     "Dos usuarios verificados con estados de sesión distintos.",
+     "Texto de búsqueda y filtro todos/activos/inactivos.",
+     "1. Abrir /jugadores. 2. Buscar por nombre. 3. Filtrar por estado. 4. Comprobar que el usuario actual y relaciones existentes no aparecen. 5. Enviar una solicitud y gestionarla en /amistades."),
+    ("TC-17", "RF-13, RF-14, RNF-03, RNF-05",
+     "Crear una comunidad desde el catálogo, separadamente de crear un equipo.",
+     "Usuario autenticado y verificado con equipo personal.",
+     "Nombre requerido y criterios opcionales de juego, plataforma, región, idioma, modalidad, horario, nivel y capacidad.",
+     "1. Abrir /comunidad-publica. 2. Seleccionar «Crear comunidad». 3. Guardar con nombre y requisitos elegidos. 4. Verificar administrador creador. 5. Confirmar que no se creó un equipo. 6. Probar acceso no autenticado/no verificado y capacidad inválida."),
 ]
 
 
 results = [
-    ("TC-01", "Usuario registrado y solicitudes pendientes sin membresía; privados/llenos rechazados.", "Aprobado", "88 pruebas representativas, 262 aserciones."),
+    ("TC-01", "Se rechazan correos mal formados y contraseñas que no cumplen mínimo de 8 caracteres, letra y símbolo; las solicitudes públicas respetan privacidad y capacidad.", "Aprobado", "RegistrationTest.php; validación focalizada actual incluida en 13 pruebas/79 aserciones."),
     ("TC-02", "Solo credenciales válidas crean sesión; 2FA/passkey y logout funcionan.", "Aprobado", "RegistrationTest y AuthenticationTest."),
     ("TC-03", "Solo propietarios administran equipo/roles; slugs únicos.", "Aprobado", "TeamTest y TeamMemberTest."),
     ("TC-04", "Dashboard muestra datos propios y rechaza recursos ajenos.", "Aprobado", "DashboardTest y GamerAuthorizationTest."),
     ("TC-05", "Portada/noticias funcionan; imágenes y comentarios cumplen reglas; feed no duplica.", "Aprobado", "GamerAuthorizationTest, ExampleTest y DemoSeedDataTest."),
-    ("TC-06", "Comunidad creada en el equipo correcto y creador registrado como administrador.", "Aprobado", "GamerAuthorizationTest y RegistrationTest."),
+    ("TC-06", "Comunidad del equipo creada con creador administrador; el flujo público separado se cubre en TC-17.", "Aprobado", "GamerAuthorizationTest y CommunityConnectionsTest."),
     ("TC-07", "Publicaciones aisladas y comentarios atribuidos al usuario autenticado.", "Aprobado parcialmente", "MissingCrudTest y GamerAuthorizationTest."),
     ("TC-08", "Recursos sociales aislados y operaciones ajenas protegidas.", "Pendiente", "Pruebas adicionales manuales o automatizadas."),
-    ("TC-09", "Mensajes cifrados y conversación aislada; amistad limitada al autenticado.", "Aprobado", "ChatTest y MissingCrudTest."),
+    ("TC-09", "Mensajes cifrados y conversación aislada; solicitudes y amistades limitadas al usuario autorizado.", "Aprobado", "ChatTest y MissingCrudTest."),
     ("TC-10", "Invitados/entradas inválidas rechazados; no se crean mensajes privados.", "Aprobado", "ChatbotTest."),
     ("TC-11", "Reportes aislados por equipo; estados y permisos respetados.", "Aprobado", "GamerAuthorizationTest."),
     ("TC-12", "Catálogos creados con permisos adecuados.", "Aprobado parcialmente", "MissingCrudTest."),
     ("TC-13", "Feed deduplica elementos repetidos.", "Aprobado parcialmente", "GamerAuthorizationTest y routes/console.php."),
     ("TC-14", "Pendiente: CRUD, estados HTTP y validaciones del API independiente.", "Pendiente", "Sin suite visible de Community Directory."),
-    ("TC-15", "Vite aprobó. Composer test falló inicialmente por 5 archivos con formato pendiente.", "Fallido parcialmente", "Pint detectó diferencias en 5 archivos; PHPStan no llegó a ejecutarse."),
+    ("TC-15", "Las pruebas focalizadas de registro y conexiones pasaron. Suite completa, Pint, PHPStan y Vite no se ejecutaron en esta actualización documental.", "Pendiente parcial", "13 pruebas y 79 aserciones aprobadas; no equivale a validación completa de release."),
+    ("TC-16", "Búsqueda, filtros de estado y flujo de solicitudes de amistad cumplen su comportamiento esperado.", "Aprobado", "CommunityConnectionsTest.php; ejecución focalizada actual."),
+    ("TC-17", "La comunidad se crea desde el catálogo, con el usuario como administrador y sin crear un equipo.", "Aprobado", "CommunityConnectionsTest.php; ejecución focalizada actual."),
 ]
 
 
@@ -214,7 +227,7 @@ title.alignment = WD_ALIGN_PARAGRAPH.CENTER
 title.runs[0].font.color.rgb = RGBColor(40, 126, 115)
 
 subtitle = document.add_paragraph(
-    f"{PROJECT_NAME} | Alcance: aplicación Laravel y API opcional Community Directory | Fecha: 30/11/2026"
+    f"{PROJECT_NAME} | Alcance: aplicación Laravel y API opcional Community Directory | Actualizado: {date.today().strftime('%d/%m/%Y')}"
 )
 subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
 subtitle.runs[0].font.size = Pt(9)

@@ -36,8 +36,8 @@
   <rect x="430" y="360" width="280" height="150" rx="18" class="community"/>
   <text x="460" y="400" class="box-title">COMUNIDADES</text>
   <text x="460" y="430" class="box-text">/{team}/comunidad</text>
-  <text x="460" y="456" class="small">Miembros, invitaciones</text>
-  <text x="460" y="478" class="small">Solicitudes y transferencia</text>
+  <text x="460" y="456" class="small">Miembros y solicitudes</text>
+  <text x="460" y="478" class="small">Creación pública independiente</text>
 
   <rect x="770" y="360" width="280" height="150" rx="18" class="content"/>
   <text x="800" y="400" class="box-title">PUBLICACIONES</text>

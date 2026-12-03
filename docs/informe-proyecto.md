@@ -76,9 +76,11 @@ return view('nexus_community', [
 
 Incluye consulta paginada de noticias, actualización JSON, catálogo filtrable de comunidades, solicitud de ingreso y soporte público. Un comentario de un visitante se conserva temporalmente en sesión y se procesa después del login o registro.
 
+Los usuarios activos de la portada se cuentan a partir de sesiones autenticadas recientes dentro del periodo configurado; no es una medición en tiempo real. En producción, el contador requiere `SESSION_DRIVER=database`, `SESSION_TABLE=sessions` y la tabla de sesiones creada por migraciones.
+
 ### 3.2 Autenticación y configuración
 
-Fortify gestiona registro, login, logout, verificación de correo, recuperación de contraseña, confirmación de contraseña, 2FA, códigos de recuperación y passkeys/WebAuthn.
+Fortify gestiona registro, login, logout, verificación de correo, recuperación de contraseña, confirmación de contraseña, 2FA, códigos de recuperación y passkeys/WebAuthn. La validación de correo usa formato RFC y la verificación del buzón ocurre después, mediante enlace. La política global de contraseña exige mínimo 8 caracteres, una letra y un símbolo; no exige mayúsculas ni números ni fija un máximo de 8 caracteres.
 
 ```php
 Auth::guard('web')->logout();
@@ -87,7 +89,7 @@ Session::regenerateToken();
 return redirect('/');
 ```
 
-Las opciones de `/settings` son perfil, apariencia, seguridad, equipos, edición de equipos y creación de comunidades. Las páginas interactivas de configuración usan Livewire:
+Las opciones de `/settings` son perfil, apariencia, seguridad, equipos, edición de equipos y configuración de comunidades. La creación independiente de comunidades se ofrece desde el catálogo público con `GET /comunidad-publica/crear` y `POST /comunidad-publica`, bajo `auth` y `verified`; no crea un equipo. Las páginas interactivas de configuración usan Livewire:
 
 ```php
 Route::livewire('settings/profile', 'pages::settings.profile')
@@ -128,7 +130,7 @@ $noticia = noticias::create([
 
 ### 3.5 Comunidades
 
-Las comunidades se pueden buscar por juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango y estado. Incluyen imagen, miembros, solicitudes, roles, invitaciones y transferencia de propiedad.
+Las comunidades se pueden buscar por juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango y estado. Incluyen imagen, miembros, solicitudes, roles, invitaciones y transferencia de propiedad. El formulario público requiere nombre y permite seleccionar requisitos opcionales como juego, plataforma, región, idioma, modalidad y horario, entre otros; el creador queda como administrador.
 
 La creación usa una transacción para registrar al creador como administrador:
 
@@ -148,7 +150,9 @@ $comunidad = DB::transaction(function () use ($request, $team, $validated) {
 
 ### 3.6 Interacción social
 
-El usuario puede crear publicaciones, comentarios y reacciones; participar en foros, hilos y aportes; usar canales de texto o voz; enviar mensajes privados; gestionar amistades y consultar notificaciones.
+`GET /jugadores` permite buscar usuarios por nombre (hasta 100 caracteres) y filtrar por todos, activos o inactivos. La lista se pagina, excluye al usuario actual y a relaciones existentes o pendientes, y permite enviar solicitudes de amistad; `/amistades` gestiona las solicitudes y relaciones. El estado activo se calcula a partir de sesiones autenticadas recientes dentro de `session.lifetime`, no como presencia en tiempo real. Estas rutas requieren `auth` y `verified`.
+
+El usuario también puede crear publicaciones, comentarios y reacciones; participar en foros, hilos y aportes; usar canales de texto o voz; enviar mensajes privados y consultar notificaciones.
 
 El chat privado evita enviarse mensajes a sí mismo y marca como leídos los mensajes recibidos:
 
@@ -203,6 +207,8 @@ Schedule::command('news:sync-official --limit=10')
 | GET | `/noticias-publicas` | `public-noticias.index` | Noticias paginadas. |
 | GET | `/noticias-oficiales/refresh` | `official-news.refresh` | Actualización JSON. |
 | GET | `/comunidad-publica` | `public-comunidad.index` | Catálogo público. |
+| GET | `/comunidad-publica/crear` | `public-comunidad.create` | Formulario autenticado para crear una comunidad, no un equipo. |
+| POST | `/comunidad-publica` | `public-comunidad.store` | Crear comunidad; requiere autenticación y correo verificado. |
 | POST | `/comunidad-publica/{comunidad}/solicitar` | `public-comunidad.apply` | Solicitud de ingreso. |
 | GET | `/soporte-publico` | `public-problemas.index` | Ayuda pública. |
 | POST | `/noticias-oficiales/{noticia}/comentarios` | `official-news.comments.store` | Crear comentario. |
@@ -216,6 +222,8 @@ Route::get('chat/{recipient}', [ChatController::class, 'show'])
     ->name('chat.show');
 Route::post('chat/{recipient}', [ChatController::class, 'store'])
     ->name('chat.store');
+Route::get('jugadores', [UserDiscoveryController::class, 'index'])
+    ->name('jugadores.index');
 Route::get('amistades', [AmistadController::class, 'index'])
     ->name('amistades.index');
 Route::get('notificaciones', [NotificacionController::class, 'index'])
@@ -352,7 +360,7 @@ php artisan make:middleware CheckUserRole
 php artisan make:livewire JuegoTable
 ```
 
-`migrate:fresh --seed` elimina las tablas y solo debe usarse en desarrollo. El seeder crea cuenta de prueba, equipo demo, usuarios, noticias, comunidades, conversaciones, foros, canales, problemas y notificaciones.
+`migrate:fresh --seed` elimina las tablas y solo debe usarse en desarrollo. El seeder crea la cuenta `admin@nexuscommunity.test`, usuarios con nombres gamer, un equipo demo, noticias, comunidades, conversaciones, foros, canales, problemas y notificaciones. La contraseña compartida de demostración es `password123`; no se debe cargar el seeder ni conservar estas credenciales en producción.
 
 ### Calidad y diagnóstico
 

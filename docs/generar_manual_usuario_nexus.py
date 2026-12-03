@@ -280,6 +280,7 @@ def build_document(output):
         "Registro, inicio de sesión y recuperación de cuenta.",
         "Verificación del correo electrónico y seguridad con 2FA o passkeys.",
         "Creación y administración de equipos y comunidades.",
+        "Búsqueda de jugadores activos e inactivos y solicitudes de amistad.",
         "Noticias, comentarios, publicaciones y reacciones.",
         "Foros, hilos, canales, aportes y chat privado.",
         "Amistades, notificaciones y asistente de chat.",
@@ -324,6 +325,8 @@ def build_document(output):
     add_number(document, "Confirme la contraseña y acepte las validaciones mostradas.")
     add_number(document, "Seleccione «Crear cuenta».")
     add_number(document, "Revise el correo recibido y seleccione el enlace de verificación.")
+    add_callout(document, "Correo:", "Debe tener un formato válido. La verificación por enlace confirma el acceso al buzón; el formato por sí solo no garantiza que la dirección exista.")
+    add_callout(document, "Contraseña:", "Mínimo 8 caracteres, al menos una letra y un símbolo. No se exige mayúscula ni número; la regla no limita la contraseña a 8 caracteres.")
     add_callout(document, "Recomendación:", "Use una contraseña única y guarde sus códigos de recuperación si habilita autenticación de dos factores.")
 
     add_heading(document, "3.2 Inicio de sesión", 2)
@@ -359,6 +362,7 @@ def build_document(output):
     add_bullet(document, "Consulte el perfil de una comunidad.")
     add_bullet(document, "Use «Solicitar ingreso» para enviar una petición.")
     add_callout(document, "Nota:", "La solicitud podrá quedar pendiente hasta que un administrador la apruebe o rechace.")
+    add_bullet(document, "Si tiene una cuenta verificada, seleccione «Crear comunidad» para abrir el formulario independiente.")
 
     add_heading(document, "4.4 Soporte público", 2)
     document.add_paragraph("El módulo público permite consultar información de ayuda y problemas publicados por la administración.")
@@ -437,13 +441,14 @@ def build_document(output):
 
     add_heading(document, "8. Comunidades", 1)
     add_heading(document, "8.1 Crear una comunidad", 2)
-    add_number(document, "Abra «Comunidades» en el contexto del equipo.")
+    add_number(document, "Inicie sesión y verifique su correo.")
+    add_number(document, "Abra «Comunidades públicas».")
     add_number(document, "Seleccione «Crear comunidad».")
-    add_number(document, "Ingrese nombre, descripción, juego y datos de organización.")
-    add_number(document, "Complete filtros como plataforma, región, idioma, horario, modalidad, nivel y estado.")
-    add_number(document, "Adjunte una imagen si corresponde.")
+    add_number(document, "Escriba el nombre, que es obligatorio, y agregue una descripción si lo desea.")
+    add_number(document, "Elija los criterios pertinentes: juego, plataforma, región, idioma, modalidad, horario, tipo, nivel, rango o estado.")
+    add_number(document, "Defina un máximo de miembros opcional (entre 2 y 500) y adjunte una imagen si corresponde.")
     add_number(document, "Guarde la comunidad.")
-    add_callout(document, "Resultado:", "El creador queda registrado como administrador.")
+    add_callout(document, "Importante:", "Crear una comunidad no crea un equipo. El usuario creador queda registrado como administrador de la comunidad.")
 
     add_heading(document, "8.2 Administrar miembros", 2)
     add_bullet(document, "Consultar miembros actuales.")
@@ -473,7 +478,14 @@ def build_document(output):
     document.add_paragraph("El módulo de aportes permite compartir material o contribuciones dentro del equipo. Revise cada formulario antes de enviarlo y adjunte solo contenido permitido.")
 
     add_heading(document, "10. Comunicación", 1)
-    add_heading(document, "10.1 Chat privado", 2)
+    add_heading(document, "10.1 Buscar jugadores", 2)
+    add_number(document, "Abra «Jugadores» o visite `/jugadores`.")
+    add_number(document, "Busque por nombre y seleccione todos, activos o inactivos.")
+    add_number(document, "Use «Agregar» para enviar una solicitud de amistad.")
+    add_number(document, "Abra «Amistades» para aceptar o rechazar solicitudes recibidas y administrar sus amistades.")
+    add_callout(document, "Actividad:", "El estado activo se calcula a partir de sesiones autenticadas recientes según el periodo configurado; no garantiza que la persona esté conectada en ese instante.")
+
+    add_heading(document, "10.2 Chat privado", 2)
     add_number(document, "Abra el dashboard o el listado de usuarios.")
     add_number(document, "Seleccione el usuario con quien desea conversar.")
     add_number(document, "Escriba el mensaje.")
@@ -481,23 +493,23 @@ def build_document(output):
     add_number(document, "Los mensajes recibidos se marcan como leídos al abrir la conversación.")
     add_callout(document, "Restricción:", "No es posible enviarse mensajes a sí mismo.")
 
-    add_heading(document, "10.2 Chatbot", 2)
+    add_heading(document, "10.3 Chatbot", 2)
     document.add_paragraph("El chatbot está disponible para usuarios autenticados y verifica el correo. Puede enviar consultas desde la página de asistente y esperar la respuesta.")
 
-    add_heading(document, "10.3 Canales", 2)
+    add_heading(document, "10.4 Canales", 2)
     add_number(document, "Abra «Canales».")
     add_number(document, "Seleccione un canal.")
     add_number(document, "Abra «Mensajes».")
     add_number(document, "Escriba y envíe su mensaje.")
     add_number(document, "Los mensajes propios o autorizados pueden eliminarse desde su opción correspondiente.")
 
-    add_heading(document, "10.4 Amistades", 2)
+    add_heading(document, "10.5 Amistades", 2)
     add_bullet(document, "Enviar una solicitud de amistad.")
     add_bullet(document, "Aceptar una solicitud recibida.")
     add_bullet(document, "Rechazar una solicitud.")
     add_bullet(document, "Eliminar una amistad existente.")
 
-    add_heading(document, "10.5 Notificaciones", 2)
+    add_heading(document, "10.6 Notificaciones", 2)
     add_bullet(document, "Abrir el panel de notificaciones.")
     add_bullet(document, "Marcar una notificación como leída.")
     add_bullet(document, "Marcar todas como leídas.")
@@ -594,6 +606,12 @@ def build_document(output):
     add_heading(document, "¿Puedo tener varios equipos?", 2)
     document.add_paragraph("Sí. Puede pertenecer a varios equipos y cambiar de contexto desde el menú o la configuración.")
 
+    add_heading(document, "¿Crear una comunidad crea también un equipo?", 2)
+    document.add_paragraph("No. La opción «Crear comunidad» del catálogo público crea una comunidad y registra al creador como administrador. La creación de equipos es un flujo separado.")
+
+    add_heading(document, "¿Qué significa que un jugador está activo?", 2)
+    document.add_paragraph("Significa que existe una sesión autenticada reciente dentro del periodo configurado; no equivale a una conexión en tiempo real.")
+
     add_heading(document, "¿Quién puede administrar una comunidad?", 2)
     document.add_paragraph("Generalmente el creador, propietarios y miembros con rol administrativo, según las reglas establecidas.")
 
@@ -608,6 +626,8 @@ def build_document(output):
             ("/", "Portada pública."),
             ("/noticias-publicas", "Noticias públicas."),
             ("/comunidad-publica", "Catálogo público de comunidades."),
+            ("/comunidad-publica/crear", "Crear comunidad; requiere cuenta autenticada y verificada."),
+            ("POST /comunidad-publica", "Guardar comunidad sin crear un equipo."),
             ("/soporte-publico", "Soporte público."),
             ("/login", "Inicio de sesión."),
             ("/register", "Registro."),
@@ -615,6 +635,7 @@ def build_document(output):
             ("/settings/security", "Seguridad y autenticación."),
             ("/settings/teams", "Equipos del usuario."),
             ("/chat/{usuario}", "Chat privado."),
+            ("/jugadores", "Buscar usuarios y filtrar por estado."),
             ("/amistades", "Gestión de amistades."),
             ("/notificaciones", "Panel de notificaciones."),
             ("/{equipo}/dashboard", "Dashboard del equipo."),
@@ -637,6 +658,7 @@ def build_document(output):
     add_number(document, "Ejecute php artisan storage:link.")
     add_number(document, "Inicie php artisan serve y, en otra terminal, npm run dev.")
     add_callout(document, "Precaución:", "migrate:fresh --seed elimina datos existentes y solo debe utilizarse en desarrollo.")
+    add_callout(document, "Despliegue:", "Para que el contador de usuarios activos consulte sesiones en producción, configure SESSION_DRIVER=database y SESSION_TABLE=sessions y ejecute las migraciones. No cargue los seeders de demostración en una base con datos reales.")
 
     add_heading(document, "Anexo C. Glosario", 1)
     add_table(

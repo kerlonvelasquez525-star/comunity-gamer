@@ -53,6 +53,23 @@ php artisan config:cache
 
 Confirma que el despliegue usa la misma base de datos configurada en `DB_*`. No ejecutes `php artisan db:seed` en producción: esos usuarios son datos de demostración.
 
+### Correo de invitación a equipos
+
+Las invitaciones se envían en la misma solicitud (no requieren un worker de colas). El mailer `log` solo escribe en los logs y no entrega correos; la aplicación bloqueará la invitación si está seleccionado. En las variables de entorno del hosting configura `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` con la URL HTTPS pública y las credenciales SMTP del proveedor:
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=<host-smtp-del-proveedor>
+MAIL_PORT=<puerto-del-proveedor>
+MAIL_USERNAME=<usuario-smtp>
+MAIL_PASSWORD=<secreto-smtp>
+MAIL_FROM_ADDRESS=<remitente-verificado>
+MAIL_FROM_NAME="Nexus Community"
+```
+
+Usa el esquema, puerto y remitente indicados por tu proveedor; guarda las credenciales solo en el panel seguro del hosting, nunca en Git. Luego ejecuta `php artisan optimize:clear` y `php artisan config:cache`. Si el destinatario ya tiene cuenta, la invitación también aparece en sus notificaciones internas; si aún no está registrado, la recibirá por correo y podrá registrarse con esa misma dirección. Si falla el transporte SMTP, no se conserva una invitación pendiente falsa y la pantalla muestra un error. En producción, verifica también la carpeta de spam y la configuración SPF/DKIM del dominio remitente.
+
 ## Verificación
 
 ```powershell

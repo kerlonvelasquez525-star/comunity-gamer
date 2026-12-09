@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200" role="img" aria-labelledby="title description">
+  <title id="title">Árbol de problemas de Nexus Community</title>
+  <desc id="description">Diagrama de causas, problema central y efectos relacionados con la dificultad de descubrir jugadores y comunidades y organizar la participación gamer en un espacio unificado.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; }
+      .title { font-size: 38px; font-weight: 700; fill: #f8fafc; }
+      .subtitle { font-size: 18px; fill: #cbd5e1; }
+      .section { font-size: 21px; font-weight: 700; letter-spacing: 1.5px; }
+      .node-title { font-size: 19px; font-weight: 700; fill: #111827; }
+      .node-copy { font-size: 16px; fill: #334155; }
+      .central-title { font-size: 25px; font-weight: 700; fill: #fff; }
+      .central-copy { font-size: 17px; fill: #fef3c7; }
+      .note { font-size: 14px; fill: #cbd5e1; }
+      .effect { fill: #fff1f2; stroke: #e11d48; stroke-width: 2; }
+      .problem { fill: #7f1d1d; stroke: #fb7185; stroke-width: 3; }
+      .cause { fill: #eff6ff; stroke: #2563eb; stroke-width: 2; }
+      .connector { stroke: #94a3b8; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .divider { stroke: #334155; stroke-width: 1; }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect width="1800" height="1200" fill="#0b1220"/>
+  <text x="900" y="58" text-anchor="middle" class="title">Árbol de problemas — Nexus Community</text>
+  <text x="900" y="91" text-anchor="middle" class="subtitle">Descubrimiento, creación y participación en comunidades de videojuegos</text>
+
+  <text x="900" y="145" text-anchor="middle" class="section" fill="#fda4af">EFECTOS</text>
+
+  <rect x="95" y="175" width="485" height="150" rx="18" class="effect"/>
+  <text x="125" y="215" class="node-title">1. Más esfuerzo para encontrar grupo</text>
+  <text x="125" y="249" class="node-copy">
+    <tspan x="125" dy="0">Los jugadores deben buscar por separado personas</tspan>
+    <tspan x="125" dy="24">y espacios que coincidan con sus intereses.</tspan>
+  </text>
+
+  <rect x="657" y="175" width="485" height="150" rx="18" class="effect"/>
+  <text x="687" y="215" class="node-title">2. Comunidades difíciles de organizar</text>
+  <text x="687" y="249" class="node-copy">
+    <tspan x="687" dy="0">Sin criterios claros, cuesta alinear expectativas</tspan>
+    <tspan x="687" dy="24">sobre juego, plataforma, idioma y horarios.</tspan>
+  </text>
+
+  <rect x="1220" y="175" width="485" height="150" rx="18" class="effect"/>
+  <text x="1250" y="215" class="node-title">3. Interacción repartida y menos visible</text>
+  <text x="1250" y="249" class="node-copy">
+    <tspan x="1250" dy="0">La conversación, las solicitudes y las novedades</tspan>
+    <tspan x="1250" dy="24">pueden quedar dispersas entre distintos espacios.</tspan>
+  </text>
+
+  <path d="M335 325 L690 415" class="connector"/>
+  <path d="M900 325 L900 405" class="connector"/>
+  <path d="M1460 325 L1110 415" class="connector"/>
+
+  <rect x="335" y="410" width="1130" height="190" rx="24" class="problem"/>
+  <text x="900" y="456" text-anchor="middle" class="section" fill="#fecdd3">PROBLEMA CENTRAL</text>
+  <text x="900" y="502" text-anchor="middle" class="central-title">
+    <tspan x="900" dy="0">Dificultad para descubrir jugadores y comunidades</tspan>
+    <tspan x="900" dy="34">y organizar la participación gamer en un espacio unificado.</tspan>
+  </text>
+  <text x="900" y="574" text-anchor="middle" class="central-copy">Problema de diseño que Nexus Community busca atender.</text>
+
+  <path d="M610 690 L730 605" class="connector"/>
+  <path d="M900 690 L900 605" class="connector"/>
+  <path d="M1190 690 L1070 605" class="connector"/>
+
+  <text x="900" y="665" text-anchor="middle" class="section" fill="#93c5fd">CAUSAS</text>
+
+  <rect x="70" y="700" width="390" height="205" rx="18" class="cause"/>
+  <text x="100" y="742" class="node-title">1. Descubrimiento fragmentado</text>
+  <text x="100" y="778" class="node-copy">
+    <tspan x="100" dy="0">La búsqueda de compañeros y la</tspan>
+    <tspan x="100" dy="24">búsqueda de grupos suelen ocurrir</tspan>
+    <tspan x="100" dy="24">en lugares o procesos diferentes.</tspan>
+    <tspan x="100" dy="34" font-weight="700">Justificación:</tspan>
+    <tspan> el proyecto los reúne en</tspan>
+    <tspan x="100" dy="22">catálogo y directorio de jugadores.</tspan>
+  </text>
+
+  <rect x="500" y="700" width="390" height="205" rx="18" class="cause"/>
+  <text x="530" y="742" class="node-title">2. Falta de criterios comparables</text>
+  <text x="530" y="778" class="node-copy">
+    <tspan x="530" dy="0">Juego, plataforma, región, idioma</tspan>
+    <tspan x="530" dy="24">y modalidad influyen en la elección</tspan>
+    <tspan x="530" dy="24">de un grupo compatible.</tspan>
+    <tspan x="530" dy="34" font-weight="700">Justificación:</tspan>
+    <tspan> el catálogo ofrece filtros</tspan>
+    <tspan x="530" dy="22">y el formulario recoge requisitos.</tspan>
+  </text>
+
+  <rect x="930" y="700" width="390" height="205" rx="18" class="cause"/>
+  <text x="960" y="742" class="node-title">3. Creación de grupo poco guiada</text>
+  <text x="960" y="778" class="node-copy">
+    <tspan x="960" dy="0">Un grupo nuevo necesita definir su</tspan>
+    <tspan x="960" dy="24">propósito y reglas de participación.</tspan>
+    <tspan x="960" dy="24">Confundir comunidad con equipo</tspan>
+    <tspan x="960" dy="24">puede hacer menos claro el proceso.</tspan>
+    <tspan x="960" dy="34" font-weight="700">Justificación:</tspan>
+    <tspan> existe un flujo específico.</tspan>
+  </text>
+
+  <rect x="1360" y="700" width="370" height="205" rx="18" class="cause"/>
+  <text x="1390" y="742" class="node-title">4. Conexión social por pasos</text>
+  <text x="1390" y="778" class="node-copy">
+    <tspan x="1390" dy="0">Identificar a una persona y después</tspan>
+    <tspan x="1390" dy="24">contactarla requiere mecanismos de</tspan>
+    <tspan x="1390" dy="24">búsqueda, solicitud y seguimiento.</tspan>
+    <tspan x="1390" dy="34" font-weight="700">Justificación:</tspan>
+    <tspan> hay directorio,</tspan>
+    <tspan x="1390" dy="22">amistades y notificaciones.</tspan>
+  </text>
+
+  <line x1="70" y1="950" x2="1730" y2="950" class="divider"/>
+  <text x="80" y="984" class="section" fill="#e2e8f0">LECTURA Y JUSTIFICACIÓN DEL ÁRBOL</text>
+  <text x="80" y="1018" class="note">
+    <tspan x="80" dy="0">Las causas se plantean como condiciones de diseño que explican el problema central; los efectos describen consecuencias razonables si no se atienden.</tspan>
+    <tspan x="80" dy="24">La relación se contrasta con funciones existentes: filtros del catálogo, creación independiente de comunidad, directorio de jugadores y solicitudes de amistad.</tspan>
+    <tspan x="80" dy="24">Es un análisis cualitativo basado en las interfaces y el alcance del proyecto; no representa resultados de encuestas ni mediciones de usuarios.</tspan>
+  </text>
+</svg>

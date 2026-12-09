@@ -1,18 +1,23 @@
 <?php
 
 use App\Enums\TeamRole;
+use App\Models\Notificacion;
 use App\Models\Team;
+use App\Models\User;
 use App\Notifications\Teams\TeamInvitation as TeamInvitationNotification;
 use App\Rules\UniqueTeamInvitation;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
-new class extends Component {
+new class extends Component
+{
     public Team $team;
 
     public string $inviteEmail = '';
@@ -33,6 +38,12 @@ new class extends Component {
             'inviteRole' => ['required', 'string', Rule::enum(TeamRole::class)],
         ]);
 
+        if (in_array(config('mail.default'), ['log', 'array'], true)) {
+            $this->addError('inviteEmail', __('Email delivery is not configured. Configure a real mail provider before sending invitations.'));
+
+            return;
+        }
+
         $invitation = $this->team->invitations()->create([
             'email' => $validated['inviteEmail'],
             'role' => TeamRole::from($validated['inviteRole']),
@@ -40,8 +51,38 @@ new class extends Component {
             'expires_at' => now()->addDays(3),
         ]);
 
-        Notification::route('mail', $invitation->email)
-            ->notify(new TeamInvitationNotification($invitation));
+        try {
+            Notification::route('mail', $invitation->email)
+                ->notify(new TeamInvitationNotification($invitation));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+            $invitation->delete();
+
+            $this->addError('inviteEmail', __('The invitation email could not be sent. Please check the mail settings and try again.'));
+
+            return;
+        }
+
+        $recipient = User::query()
+            ->whereRaw('LOWER(email) = ?', [strtolower($invitation->email)])
+            ->first();
+
+        if ($recipient) {
+            Notificacion::query()->create([
+                'id' => (string) Str::uuid(),
+                'user_id' => $recipient->id,
+                'tipo' => 'team_invitation',
+                'data' => [
+                    'title' => __('Team invitation'),
+                    'message' => __(':inviterName has invited you to join the :teamName team.', [
+                        'inviterName' => Auth::user()->name,
+                        'teamName' => $this->team->name,
+                    ]),
+                    'url' => route('home'),
+                    'invitation_code' => $invitation->code,
+                ],
+            ]);
+        }
 
         $this->reset('inviteEmail', 'inviteRole');
         $this->dispatch('close-modal', name: 'invite-member');

@@ -1,7 +1,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<title>NEXUS COMUNITY</title>
+<title>NEXUS COMMUNITY</title>
 
 <link rel="icon" href="/nexus.png" sizes="any">
 <link rel="icon" href="/nexus.png" type="image/svg+xml">

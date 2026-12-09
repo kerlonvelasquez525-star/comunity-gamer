@@ -3,9 +3,11 @@
 namespace Tests\Feature\Teams;
 
 use App\Enums\TeamRole;
+use App\Models\Notificacion;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
+use App\Notifications\Teams\TeamInvitation as TeamInvitationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -18,6 +20,7 @@ class TeamInvitationTest extends TestCase
     public function test_team_invitations_can_be_created(): void
     {
         Notification::fake();
+        config(['mail.default' => 'smtp']);
 
         $owner = User::factory()->create();
         $team = Team::factory()->create();
@@ -36,6 +39,71 @@ class TeamInvitationTest extends TestCase
             'team_id' => $team->id,
             'email' => 'invited@example.com',
             'role' => TeamRole::Member->value,
+        ]);
+
+        Notification::assertSentOnDemand(
+            TeamInvitationNotification::class,
+            fn ($notification, $channels, $notifiable) => in_array('mail', $channels, true)
+                && $notifiable->routes['mail'] === 'invited@example.com',
+        );
+    }
+
+    public function test_existing_invited_users_receive_an_in_app_notification(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'smtp']);
+
+        $owner = User::factory()->create();
+        $recipient = User::factory()->create(['email' => 'invited@example.com']);
+        $team = Team::factory()->create();
+
+        $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
+
+        $this->actingAs($owner);
+
+        Livewire::test('pages::teams.invite-member-modal', ['team' => $team])
+            ->set('inviteEmail', 'invited@example.com')
+            ->set('inviteRole', TeamRole::Member->value)
+            ->call('createInvitation')
+            ->assertHasNoErrors();
+
+        $invitation = TeamInvitation::query()->where('email', $recipient->email)->firstOrFail();
+
+        $this->assertDatabaseHas('notificaciones', [
+            'user_id' => $recipient->id,
+            'tipo' => 'team_invitation',
+        ]);
+
+        $notification = Notificacion::query()
+            ->where('user_id', $recipient->id)
+            ->where('tipo', 'team_invitation')
+            ->firstOrFail();
+
+        $this->assertSame($invitation->code, $notification->data['invitation_code']);
+        $this->assertSame(route('home'), $notification->data['url']);
+    }
+
+    public function test_team_invitation_is_not_saved_when_mailer_only_logs_emails(): void
+    {
+        Notification::fake();
+        config(['mail.default' => 'log']);
+
+        $owner = User::factory()->create();
+        $team = Team::factory()->create();
+
+        $team->members()->attach($owner, ['role' => TeamRole::Owner->value]);
+
+        $this->actingAs($owner);
+
+        Livewire::test('pages::teams.invite-member-modal', ['team' => $team])
+            ->set('inviteEmail', 'invited@example.com')
+            ->set('inviteRole', TeamRole::Member->value)
+            ->call('createInvitation')
+            ->assertHasErrors(['inviteEmail']);
+
+        $this->assertDatabaseMissing('team_invitations', [
+            'team_id' => $team->id,
+            'email' => 'invited@example.com',
         ]);
     }
 

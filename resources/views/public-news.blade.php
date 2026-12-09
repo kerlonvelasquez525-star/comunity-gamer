@@ -11,7 +11,7 @@
                 <a href="{{ $logoHref }}" class="brand-logo" aria-label="Ir al inicio">
                     <img src="{{ asset('nexus.png') }}" alt="Nexus Community" width="48" height="48" decoding="async">
                 </a>
-                <a href="{{ $logoHref }}" class="brand-title" aria-label="Ir al inicio">nexus-comunity</a>
+                <a href="{{ $logoHref }}" class="brand-title" aria-label="Ir al inicio">Nexus Community</a>
             </div>
 
             <nav aria-label="Navegación pública" class="community-public-nav">

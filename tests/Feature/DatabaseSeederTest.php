@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\NoticiasComentario;
 use App\Models\Comunidad;
+use App\Models\noticias;
+use App\Models\NoticiasComentario;
 use App\Models\Team;
 use App\Models\User;
-use App\Models\noticias;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -47,5 +48,15 @@ class DatabaseSeederTest extends TestCase
                 'rol' => 'admin',
             ]);
         }
+    }
+
+    public function test_database_seeder_refuses_to_load_demo_data_in_production(): void
+    {
+        config(['app.env' => 'production']);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Demo seed data may only be loaded outside production.');
+
+        $this->seed(DatabaseSeeder::class);
     }
 }

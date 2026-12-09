@@ -53,6 +53,16 @@ php artisan config:cache
 
 Confirma que el despliegue usa la misma base de datos configurada en `DB_*`. No ejecutes `php artisan db:seed` en producción: esos usuarios son datos de demostración.
 
+### Datos demo para desarrollo
+
+Para poblar una base local con datos de prueba de usuarios, equipos, noticias, comunidades, publicaciones, soporte y notificaciones, ejecuta:
+
+```bash
+php artisan db:seed --class=DemoDataSeeder
+```
+
+El seeder reutiliza el conjunto demo de `DatabaseSeeder`, es idempotente y se niega a ejecutarse con `APP_ENV=production`. Las cuentas de prueba usan la contraseña `password123`; la cuenta principal es `admin@nexuscommunity.test` y los correos `@nexuscommunity.test` son direcciones ficticias que no reciben correo. No ejecutes este seeder en una base con datos reales.
+
 ### Correo de invitación a equipos
 
 Las invitaciones se envían en la misma solicitud (no requieren un worker de colas). El mailer `log` solo escribe en los logs y no entrega correos; la aplicación bloqueará la invitación si está seleccionado. En las variables de entorno del hosting configura `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` con la URL HTTPS pública y las credenciales SMTP del proveedor:

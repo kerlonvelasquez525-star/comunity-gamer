@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -34,6 +35,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        if (config('app.env') === 'production') {
+            throw new RuntimeException('Demo seed data may only be loaded outside production.');
+        }
+
         $primaryUser = User::updateOrCreate(
             ['email' => 'admin@nexuscommunity.test'],
             [
